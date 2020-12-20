@@ -2,9 +2,10 @@
 
 `TRUNCATE TABLE  dbo.atac_queue;`
 
-`INSERT          dbo.atac_queue`
-                `(`
+`INSERT          dbo.atac_queue`                `(`
+
                         `statement_id,`
+
                         `action_code,`
                         `status_code,`
                         `sort_order,`
