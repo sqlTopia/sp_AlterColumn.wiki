@@ -1,4 +1,4 @@
-`SET NOCOUNT ON;
+SET NOCOUNT ON;
 
 TRUNCATE TABLE  dbo.atac_queue;
 
@@ -53,4 +53,3 @@ SELECT          session_id,
 FROM            dbo.atac_queue
 GROUP BY        session_id
 ORDER BY        session_id;
-`
