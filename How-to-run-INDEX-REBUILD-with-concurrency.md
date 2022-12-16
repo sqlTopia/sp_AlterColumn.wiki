@@ -1,4 +1,4 @@
-```
+`
 SET NOCOUNT ON;
 
 TRUNCATE TABLE  dbo.atac_queue;
@@ -9,22 +9,22 @@ INSERT          dbo.atac_queue
                         action_code,
                         status_code,
                         sort_order,
-                        entity,
                         phase,
+                        entity,
                         sql_text,
                         log_text
                 )
 SELECT          ROW_NUMBER() OVER (ORDER BY ps.used_page_count DESC, tbl.name, ind.name) AS statement_id,
-                N'sffx' AS action_code,
-                N'L' AS status_code,
-                110 AS sort_order,
-                CONCAT(QUOTENAME(SCHEMA_NAME(tbl.schema_id)), N'.', QUOTENAME(tbl.name COLLATE DATABASE_DEFAULT)) AS entity,
+                'tsql' AS action_code,
+                'L' AS status_code,
+                210 AS sort_order,
+                CONCAT(QUOTENAME(SCHEMA_NAME(tbl.schema_id)), '.', QUOTENAME(tbl.name COLLATE DATABASE_DEFAULT)) AS entity,
                 3 AS phase,
                 CASE
-                        WHEN ds.type = 'PS' THEN CONCAT(N'ALTER INDEX ', QUOTENAME(ind.name COLLATE DATABASE_DEFAULT), N' ON ', QUOTENAME(SCHEMA_NAME(tbl.schema_id)), N'.', QUOTENAME(tbl.name COLLATE DATABASE_DEFAULT), N' REBUILD PARTITION = ', ps.partition_number, N' WITH (MAXDOP = 1);')
-                        ELSE CONCAT(N'ALTER INDEX ', QUOTENAME(ind.name COLLATE DATABASE_DEFAULT), N' ON ', QUOTENAME(SCHEMA_NAME(tbl.schema_id)), N'.', QUOTENAME(tbl.name COLLATE DATABASE_DEFAULT), N' REBUILD WITH (MAXDOP = 1);')
+                        WHEN ds.type = 'PS' THEN CONCAT('ALTER INDEX ', QUOTENAME(ind.name COLLATE DATABASE_DEFAULT), ' ON ', QUOTENAME(SCHEMA_NAME(tbl.schema_id)), '.', QUOTENAME(tbl.name COLLATE DATABASE_DEFAULT), ' REBUILD PARTITION = ', ps.partition_number, N' WITH (MAXDOP = 1);')
+                        ELSE CONCAT(N'ALTER INDEX ', QUOTENAME(ind.name COLLATE DATABASE_DEFAULT), N' ON ', QUOTENAME(SCHEMA_NAME(tbl.schema_id)), N'.', QUOTENAME(tbl.name COLLATE DATABASE_DEFAULT), ' REBUILD WITH (MAXDOP = 1);')
                 END AS sql_text,
-                CONCAT(ps.used_page_count, N' pages') AS log_text
+                CONCAT(ps.used_page_count, ' pages') AS log_text
 FROM            sys.tables AS tbl
 INNER JOIN      sys.indexes AS ind ON ind.object_id = tbl.object_id
                         AND ind.type >= 1
@@ -32,13 +32,13 @@ INNER JOIN      sys.data_spaces AS ds ON ds.data_space_id = ind.data_space_id
 INNER JOIN      sys.dm_db_partition_stats AS ps ON ps.object_id = ind.object_id
                         AND ps.index_id = ind.index_id;
 
-WITH cteReady(status_code, rnk)
+WITH cte_rReady(status_code, rnk)
 AS (
         SELECT  status_code, 
                 ROW_NUMBER() OVER (PARTITION BY entity ORDER BY statement_id) AS rn
         FROM    dbo.atac_queue
 )
-UPDATE  cteReady
+UPDATE  cte_ready
 SET     status_code = N'R'
 WHERE   rnk = 1;
 
