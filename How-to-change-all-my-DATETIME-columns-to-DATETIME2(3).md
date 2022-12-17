@@ -1,5 +1,5 @@
 `INSERT          dbo.atac_configurations
-		(
+                (
 		        table_name,
 			column_name,
 			datatype_name,
