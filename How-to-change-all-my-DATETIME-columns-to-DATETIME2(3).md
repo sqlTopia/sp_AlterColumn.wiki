@@ -1,5 +1,5 @@
 `INSERT          dbo.atac_configurations
-                (
+		(
 		        table_name,
 			column_name,
 			datatype_name,
@@ -13,5 +13,4 @@ FROM            sys.columns AS col
 INNER JOIN      sys.types AS typ ON typ.user_type_id = col.user_type_id
 		        AND typ.name = 'datetime'
 INNER JOIN      sys.tables AS tbl ON tbl.object_id = col.object_id
-INNER JOIN      sys.schemas AS sch ON sch.schema_id = tbl.schema_id;
-`
+INNER JOIN      sys.schemas AS sch ON sch.schema_id = tbl.schema_id;`
